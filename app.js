@@ -23,7 +23,7 @@ const YENILEME_MS    = 15000;     // 15 sn'de bir yenile
 const CEVRIMDISI_SN  = 90;        // Cihaz 20 sn'de bir gönderir; 90 sn veri yoksa bağlantı yok sayılır
 const UYARI_FARK     = 300;       // Bulut eşikleri (yalnızca grafikte çizgi olarak gösterilir)
 const TEHLIKE_FARK   = 1000;
-const ONESIGNAL_APP_ID = '';      // Aşama 10c'de doldurulacak (App ID gizli değildir)
+const ONESIGNAL_APP_ID = '63ee4c32-bf9a-4d79-b97a-a2e73558af9c';  // OneSignal App ID (gizli değildir; REST API Key ASLA buraya yazılmaz)
 
 const DURUMLAR = {
   0: { ad: 'ISINMA',  sinif: 'isinma',  aciklama: 'Cihaz yeni açıldı, sensör ısınıyor (ilk 3 dk karar verilmez).' },
