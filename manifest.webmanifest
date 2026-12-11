@@ -1,0 +1,17 @@
+{
+  "name": "Gaz Erken Uyarı",
+  "short_name": "Gaz Uyarı",
+  "description": "Bulut tabanlı gaz kaçağı erken uyarı sistemi (eğitim amaçlı prototip)",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

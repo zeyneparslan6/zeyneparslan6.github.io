@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  AŞAMA 10 - MOBİL UYGULAMA (PWA) - Ana sayfa
+  Proje : Bulut Tabanlı Akıllı Gaz Kaçağı Algılama ve Erken Uyarı Sistemi
+  =====================================================================
+  Bu uygulama Seviye 3'ün "uygulama" bileşenidir. Hiçbir karar vermez;
+  buluttaki analiz sonucunu (Gaz Analiz kanalı) ve ham veriyi
+  (Gaz Ham Veri kanalı) ThingSpeak REST API'den okuyup gösterir.
+  Okuma anahtarları koda YAZILMAZ; telefonda bir kez girilip yalnızca
+  o cihazda saklanır (localStorage).
+  =====================================================================
+-->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Bulut tabanlı gaz kaçağı erken uyarı sistemi - eğitim amaçlı prototip">
+  <title>Gaz Erken Uyarı</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon-192.png">
+  <link rel="apple-touch-icon" href="ikon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Gaz Erken Uyarı</h1>
+    <button id="ayarDugme" class="ikonDugme" aria-label="Ayarlar">⚙</button>
+  </header>
+
+  <main>
+    <!-- 1) Durum kartı: buluttaki kararın büyük gösterimi -->
+    <section id="durumKart" class="kart durum yok" aria-live="polite">
+      <div id="durumAd" class="durumAd">YÜKLENİYOR</div>
+      <div id="durumAciklama" class="durumAciklama">Veriler okunuyor…</div>
+    </section>
+
+    <!-- 2) Bağlantı: cihaz ve bulut analizi ne zaman veri üretti? -->
+    <section class="kart">
+      <h2>Bağlantı</h2>
+      <div class="satir"><span>Cihaz</span><strong id="cihazDurum">-</strong></div>
+      <div class="satir"><span>Son ölçüm</span><strong id="sonOlcum">-</strong></div>
+      <div class="satir"><span>Son bulut analizi</span><strong id="sonAnaliz">-</strong></div>
+    </section>
+
+    <!-- 3) Değerler -->
+    <section class="kart">
+      <h2>Ölçüm ve tahmin</h2>
+      <div class="izgara">
+        <div class="deger"><span>Ham değer</span><strong id="hamDeger">-</strong></div>
+        <div class="deger"><span>Temiz hava referansı</span><strong id="referans">-</strong></div>
+        <div class="deger"><span>Referanstan fark</span><strong id="fark">-</strong></div>
+        <div class="deger"><span>Değişim hızı</span><strong id="hiz">-</strong></div>
+        <div class="deger"><span>5 dk sonrası tahmin</span><strong id="tahmin">-</strong></div>
+        <div class="deger"><span>Eğilim</span><strong id="egilim">-</strong></div>
+      </div>
+      <p class="not">Değerler sensörün ham ADC değeridir (0–4095), <b>ppm değildir</b>.</p>
+    </section>
+
+    <!-- 4) Grafik: son 60 dk ham değer, eşikler ve 5 dk tahmin -->
+    <section class="kart">
+      <h2>Son 60 dakika</h2>
+      <canvas id="grafik" width="600" height="260" aria-label="Son 60 dakikanın grafiği"></canvas>
+      <div class="lejant">
+        <span><i class="cizgi ham"></i>Ham değer</span>
+        <span><i class="cizgi ref"></i>Referans</span>
+        <span><i class="cizgi uy"></i>UYARI eşiği</span>
+        <span><i class="cizgi te"></i>TEHLİKE eşiği</span>
+        <span><i class="nokta"></i>Tahmin</span>
+      </div>
+    </section>
+
+    <!-- 5) Bildirimler (OneSignal, Aşama 10c) -->
+    <section class="kart">
+      <h2>Bildirimler</h2>
+      <p id="bildirimDurum" class="not">-</p>
+      <button id="bildirimDugme" class="dugme" hidden>Bildirimleri aç</button>
+    </section>
+
+    <!-- 6) Ayarlar: okuma anahtarları yalnızca bu cihazda saklanır -->
+    <section id="ayarlar" class="kart" hidden>
+      <h2>Ayarlar</h2>
+      <p class="not">ThingSpeak'te her kanalın <b>API Keys → Read API Key</b> değerini girin.
+        Anahtarlar yalnızca bu telefonda saklanır, hiçbir yere gönderilmez (yalnızca ThingSpeak'e).</p>
+      <label>Gaz Ham Veri – Read API Key
+        <input id="hamAnahtar" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Gaz Analiz – Read API Key
+        <input id="analizAnahtar" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="dugmeler">
+        <button id="kaydetDugme" class="dugme">Kaydet</button>
+        <button id="silDugme" class="dugme ikincil">Anahtarları sil</button>
+      </div>
+      <p id="ayarMesaj" class="not"></p>
+    </section>
+
+    <p id="hata" class="hata" hidden></p>
+  </main>
+
+  <footer>
+    <p><b>Eğitim amaçlı prototiptir, sertifikalı bir gaz alarmı değildir.</b>
+      Bulut bağlantısı yoksa alarm çalışmaz.</p>
+    <p>Gaz kokusu alırsanız: ateş ve elektrik düğmelerine dokunmayın, ortamı havalandırın,
+      binadan çıkın. Doğalgaz acil: <a href="tel:187">187</a> · Acil: <a href="tel:112">112</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
